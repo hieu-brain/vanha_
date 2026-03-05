@@ -1,0 +1,896 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Elasticity of Demand in Banking Communications</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #0066cc, #00a86b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .chart-container {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 500px;
+        }
+
+        /* Price indicator tooltip on chart */
+        .price-indicator {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 15px 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .price-indicator .price-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .price-indicator .price-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0066cc;
+        }
+
+        .price-indicator .demand-info {
+            display: flex;
+            gap: 15px;
+        }
+
+        .price-indicator .demand-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .price-indicator .demand-item.inelastic {
+            background: rgba(0, 102, 204, 0.1);
+            color: #0066cc;
+        }
+
+        .price-indicator .demand-item.elastic {
+            background: rgba(229, 62, 62, 0.1);
+            color: #e53e3e;
+        }
+
+        .price-indicator .demand-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .price-indicator .demand-item.inelastic .dot {
+            background: #0066cc;
+        }
+
+        .price-indicator .demand-item.elastic .dot {
+            background: #e53e3e;
+        }
+
+        /* Vertical line indicator */
+        .vertical-line {
+            position: absolute;
+            width: 2px;
+            background: linear-gradient(180deg, rgba(100, 116, 139, 0.8), rgba(100, 116, 139, 0.1));
+            pointer-events: none;
+            z-index: 50;
+            transition: left 0.15s ease-out;
+        }
+
+        /* Point markers on the curves */
+        .point-marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            pointer-events: none;
+            z-index: 60;
+            transition: all 0.15s ease-out;
+        }
+
+        .point-marker.inelastic {
+            background: #0066cc;
+        }
+
+        .point-marker.elastic {
+            background: #e53e3e;
+        }
+
+        .insights-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .insight-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 1s ease-out both;
+        }
+
+        .insight-card:nth-child(1) { animation-delay: 0.5s; }
+        .insight-card:nth-child(2) { animation-delay: 0.7s; }
+
+        .insight-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .insight-card.inelastic {
+            border-left: 5px solid #0066cc;
+            border-top: 1px solid #0066cc22;
+        }
+
+        .insight-card.elastic {
+            border-left: 5px solid #e53e3e;
+            border-top: 1px solid #e53e3e22;
+        }
+
+        .insight-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .insight-card.inelastic h3 {
+            color: #0066cc;
+        }
+
+        .insight-card.elastic h3 {
+            color: #e53e3e;
+        }
+
+        .ped-value {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .insight-card.inelastic .ped-value {
+            color: #0066cc;
+        }
+
+        .insight-card.elastic .ped-value {
+            color: #e53e3e;
+        }
+
+        .elasticity-label {
+            font-size: 1rem;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .impact-box {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .impact-box p {
+            font-size: 0.95rem;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .impact-box .result {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .insight-card.inelastic .impact-box .result {
+            color: #0066cc;
+        }
+
+        .insight-card.elastic .impact-box .result {
+            color: #e53e3e;
+        }
+
+        .feature-list {
+            margin-top: 20px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #475569;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .insight-card.inelastic .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #0066cc;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .insight-card.elastic .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #e53e3e;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        .controls {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            animation: fadeInUp 1s ease-out 0.9s both;
+        }
+
+        .controls h3 {
+            margin-bottom: 20px;
+            color: #0066cc;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .slider-container label {
+            font-size: 1rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            min-width: 250px;
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #0066cc, #e53e3e);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            border: 3px solid #0066cc;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            border-color: #e53e3e;
+        }
+
+        .price-display {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0066cc;
+            min-width: 100px;
+            text-align: center;
+            background: #f0f9ff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #0066cc33;
+        }
+
+        .comparison-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .comparison-item {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .comparison-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-item.inelastic {
+            border-top: 4px solid #0066cc;
+        }
+
+        .comparison-item.elastic {
+            border-top: 4px solid #e53e3e;
+        }
+
+        .comparison-item h4 {
+            font-size: 0.95rem;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .comparison-item .value {
+            font-size: 2.2rem;
+            font-weight: 800;
+        }
+
+        .comparison-item.inelastic .value {
+            color: #0066cc;
+        }
+
+        .comparison-item.elastic .value {
+            color: #e53e3e;
+        }
+
+        .comparison-item .label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .legend-custom {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .legend-color {
+            width: 50px;
+            height: 5px;
+            border-radius: 3px;
+        }
+
+        .legend-color.inelastic {
+            background: #0066cc;
+        }
+
+        .legend-color.elastic {
+            background: #e53e3e;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .animated-value {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .chart-wrapper {
+                height: 380px;
+            }
+
+            .ped-value {
+                font-size: 2.5rem;
+            }
+
+            .comparison-item .value {
+                font-size: 1.8rem;
+            }
+
+            .price-indicator {
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px 15px;
+            }
+
+            .price-indicator .demand-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Price Elasticity of Demand in Banking Communications</h1>
+            <p>Understanding why essential alerts are inelastic and promotional messages are elastic</p>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-wrapper">
+                <canvas id="pedChart"></canvas>
+                
+                <!-- Price indicator tooltip -->
+                <div class="price-indicator" id="priceIndicator">
+                    <div>
+                        <div class="price-label">💰 Price:</div>
+                        <div class="price-value" id="indicatorPrice">$0.01 per message</div>
+                    </div>
+                    <div class="demand-info">
+                        <div class="demand-item inelastic">
+                            <span class="dot"></span>
+                            <span>🛡️ Fraud/Security Alerts (Inelastic): <strong id="indicatorInelastic">100.0%</strong></span>
+                        </div>
+                        <div class="demand-item elastic">
+                            <span class="dot"></span>
+                            <span>📢 Promotional Messages (Elastic): <strong id="indicatorElastic">100.0%</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vertical line indicator -->
+                <div class="vertical-line" id="verticalLine"></div>
+
+                <!-- Point markers -->
+                <div class="point-marker inelastic" id="pointInelastic"></div>
+                <div class="point-marker elastic" id="pointElastic"></div>
+            </div>
+            <div class="legend-custom">
+                <div class="legend-item">
+                    <div class="legend-color inelastic"></div>
+                    <span>Fraud/Security Alerts (Inelastic) — Steep curve</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color elastic"></div>
+                    <span>Promotional Messages (Elastic) — Flat curve</span>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="controls">
+            <h3>
+                🎮 Interactive Price Simulator
+            </h3>
+            <div class="slider-container">
+                <label>Adjust Price Per Message:</label>
+                <input type="range" id="priceSlider" min="1" max="10" step="0.1" value="1">
+                <div class="price-display">$<span id="priceValue">0.01</span></div>
+            </div>
+            <div class="comparison-results">
+                <div class="comparison-item inelastic">
+                    <h4>🛡️ Fraud Alert Demand</h4>
+                    <div class="value" id="inelasticDemand">100%</div>
+                    <div class="label">of baseline volume</div>
+                </div>
+                <div class="comparison-item elastic">
+                    <h4>📢 Promotional Demand</h4>
+                    <div class="value" id="elasticDemand">100%</div>
+                    <div class="label">of baseline volume</div>
+                </div>
+                <div class="comparison-item inelastic">
+                    <h4>📊 Alert Volume Change</h4>
+                    <div class="value" id="inelasticChange">0%</div>
+                    <div class="label">from baseline</div>
+                </div>
+                <div class="comparison-item elastic">
+                    <h4>📊 Promo Volume Change</h4>
+                    <div class="value" id="elasticChange">0%</div>
+                    <div class="label">from baseline</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart.js configuration
+        const ctx = document.getElementById('pedChart').getContext('2d');
+        let chart;
+
+        // Generate curve data points
+        function generateInelasticCurve() {
+            const points = [];
+            for (let price = 0.01; price <= 0.10; price += 0.001) {
+                const quantity = 100 * Math.pow((0.01 / price), 0.3);
+                points.push({ x: price, y: Math.max(quantity, 82) });
+            }
+            return points;
+        }
+
+        function generateElasticCurve() {
+            const points = [];
+            for (let price = 0.01; price <= 0.10; price += 0.001) {
+                const quantity = 100 * Math.pow((0.01 / price), 1.4);
+                points.push({ x: price, y: Math.max(quantity, 3) });
+            }
+            return points;
+        }
+
+        const inelasticData = generateInelasticCurve();
+        const elasticData = generateElasticCurve();
+
+        // Create gradients
+        const inelasticGradient = ctx.createLinearGradient(0, 0, 0, 500);
+        inelasticGradient.addColorStop(0, 'rgba(0, 102, 204, 0.3)');
+        inelasticGradient.addColorStop(1, 'rgba(0, 102, 204, 0.02)');
+
+        const elasticGradient = ctx.createLinearGradient(0, 0, 0, 500);
+        elasticGradient.addColorStop(0, 'rgba(229, 62, 62, 0.3)');
+        elasticGradient.addColorStop(1, 'rgba(229, 62, 62, 0.02)');
+
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                datasets: [
+                    {
+                        label: 'Fraud/Security Alerts (Inelastic)',
+                        data: inelasticData,
+                        borderColor: '#0066cc',
+                        backgroundColor: inelasticGradient,
+                        borderWidth: 4,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 10,
+                        pointHoverBackgroundColor: '#0066cc',
+                        pointHoverBorderColor: '#ffffff',
+                        pointHoverBorderWidth: 3
+                    },
+                    {
+                        label: 'Promotional Messages (Elastic)',
+                        data: elasticData,
+                        borderColor: '#e53e3e',
+                        backgroundColor: elasticGradient,
+                        borderWidth: 4,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 10,
+                        pointHoverBackgroundColor: '#e53e3e',
+                        pointHoverBorderColor: '#ffffff',
+                        pointHoverBorderWidth: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutQuart'
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false // Disable default tooltip since we have custom indicator
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'bottom',
+                        title: {
+                            display: true,
+                            text: 'Price Per Message ($)',
+                            color: '#475569',
+                            font: {
+                                size: 15,
+                                weight: 'bold'
+                            },
+                            padding: { top: 15 }
+                        },
+                        ticks: {
+                            color: '#64748b',
+                            font: {
+                                size: 12,
+                                weight: '500'
+                            },
+                            callback: function(value) {
+                                return '$' + value.toFixed(2);
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.06)',
+                            lineWidth: 1
+                        },
+                        min: 0.01,
+                        max: 0.10
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Quantity Demanded (% of Baseline)',
+                            color: '#475569',
+                            font: {
+                                size: 15,
+                                weight: 'bold'
+                            },
+                            padding: { bottom: 15 }
+                        },
+                        ticks: {
+                            color: '#64748b',
+                            font: {
+                                size: 12,
+                                weight: '500'
+                            },
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.06)',
+                            lineWidth: 1
+                        },
+                        min: 0,
+                        max: 110
+                    }
+                }
+            }
+        });
+
+        // DOM elements
+        const priceSlider = document.getElementById('priceSlider');
+        const priceValue = document.getElementById('priceValue');
+        const inelasticDemandEl = document.getElementById('inelasticDemand');
+        const elasticDemandEl = document.getElementById('elasticDemand');
+        const inelasticChangeEl = document.getElementById('inelasticChange');
+        const elasticChangeEl = document.getElementById('elasticChange');
+        
+        // Chart indicator elements
+        const indicatorPrice = document.getElementById('indicatorPrice');
+        const indicatorInelastic = document.getElementById('indicatorInelastic');
+        const indicatorElastic = document.getElementById('indicatorElastic');
+        const verticalLine = document.getElementById('verticalLine');
+        const pointInelastic = document.getElementById('pointInelastic');
+        const pointElastic = document.getElementById('pointElastic');
+
+        function calculateDemand(basePrice, newPrice, elasticity) {
+            const priceRatio = newPrice / basePrice;
+            const demandChange = Math.pow(priceRatio, elasticity);
+            return 100 * demandChange;
+        }
+
+        function getPixelPosition(price, demandValue) {
+            const chartArea = chart.chartArea;
+            const xScale = chart.scales.x;
+            const yScale = chart.scales.y;
+            
+            const x = xScale.getPixelForValue(price);
+            const y = yScale.getPixelForValue(demandValue);
+            
+            return { x, y };
+        }
+
+        function updateChartIndicators(price, inelasticDemandValue, elasticDemandValue) {
+            const chartArea = chart.chartArea;
+            
+            if (!chartArea) return;
+
+            // Get pixel positions
+            const inelasticPos = getPixelPosition(price, inelasticDemandValue);
+            const elasticPos = getPixelPosition(price, elasticDemandValue);
+
+            // Update vertical line
+            verticalLine.style.left = `${inelasticPos.x}px`;
+            verticalLine.style.top = `${chartArea.top}px`;
+            verticalLine.style.height = `${chartArea.bottom - chartArea.top}px`;
+
+            // Update point markers
+            pointInelastic.style.left = `${inelasticPos.x - 8}px`;
+            pointInelastic.style.top = `${inelasticPos.y - 8}px`;
+            
+            pointElastic.style.left = `${elasticPos.x - 8}px`;
+            pointElastic.style.top = `${elasticPos.y - 8}px`;
+
+            // Update indicator tooltip
+            indicatorPrice.textContent = `$${price.toFixed(3)} per message`;
+            indicatorInelastic.textContent = `${inelasticDemandValue.toFixed(1)}%`;
+            indicatorElastic.textContent = `${elasticDemandValue.toFixed(1)}%`;
+        }
+
+        function updateSimulation() {
+            const price = priceSlider.value / 100;
+            priceValue.textContent = price.toFixed(2);
+
+            const basePrice = 0.01;
+            const inelasticElasticity = -0.3;
+            const elasticElasticity = -1.4;
+
+            const inelasticDemandValue = calculateDemand(basePrice, price, inelasticElasticity);
+            const elasticDemandValue = calculateDemand(basePrice, price, elasticElasticity);
+
+            const inelasticChangeValue = inelasticDemandValue - 100;
+            const elasticChangeValue = elasticDemandValue - 100;
+
+            // Update bottom cards
+            inelasticDemandEl.textContent = inelasticDemandValue.toFixed(1) + '%';
+            elasticDemandEl.textContent = elasticDemandValue.toFixed(1) + '%';
+            
+            const inelasticSign = inelasticChangeValue >= 0 ? '+' : '';
+            const elasticSign = elasticChangeValue >= 0 ? '+' : '';
+            inelasticChangeEl.textContent = inelasticSign + inelasticChangeValue.toFixed(1) + '%';
+            elasticChangeEl.textContent = elasticSign + elasticChangeValue.toFixed(1) + '%';
+
+            // Update chart indicators
+            updateChartIndicators(price, inelasticDemandValue, elasticDemandValue);
+        }
+
+        // Initialize on chart ready
+        chart.options.animation.onComplete = function() {
+            updateSimulation();
+        };
+
+        priceSlider.addEventListener('input', updateSimulation);
+
+        // Initial update after a short delay to ensure chart is rendered
+        setTimeout(updateSimulation, 100);
+
+        // Update indicators on window resize
+        window.addEventListener('resize', () => {
+            setTimeout(updateSimulation, 100);
+        });
+
+        // Add hover effect animation to cards
+        const cards = document.querySelectorAll('.insight-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px) scale(1.02)';
+                this.style.boxShadow = '0 25px 60px rgba(0, 0, 0, 0.18)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+                this.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.08)';
+            });
+        });
+
+        // Add comparison item hover effects
+        const comparisonItems = document.querySelectorAll('.comparison-item');
+        comparisonItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.03)';
+            });
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
