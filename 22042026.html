@@ -1,0 +1,506 @@
+
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Is The 70%?</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&amp;display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  background:#111528;
+  font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── SLIDES ── */
+.slide{
+  position:absolute;top:0;left:0;
+  width:100vw;height:100vh;
+  background:#111528;
+  opacity:0;
+  transition:opacity 0.8s ease;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+  overflow:hidden;
+}
+.slide.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* ── FADE-IN CHILDREN ── */
+.slide .fi{
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity 0.6s ease, transform 0.6s ease;
+}
+.slide.active .fi.d1{transition-delay:0.3s}
+.slide.active .fi.d2{transition-delay:0.6s}
+.slide.active .fi.d3{transition-delay:0.9s}
+.slide.active .fi.d4{transition-delay:1.2s}
+.slide.active .fi.d5{transition-delay:1.5s}
+.slide.active .fi.d6{transition-delay:1.8s}
+.slide.active .fi.d7{transition-delay:2.1s}
+.slide.active .fi.d8{transition-delay:2.4s}
+.slide.active .fi.d9{transition-delay:2.7s}
+.slide.active .fi.d10{transition-delay:3.0s}
+.slide.active .fi.d11{transition-delay:3.6s}
+.slide.active .fi{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* ── NAV ── */
+#nav{
+  position:fixed;bottom:2.5vh;left:50%;
+  transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;
+  z-index:9999;
+  padding:10px 18px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.05);
+}
+#nav .dot{
+  width:10px;height:10px;
+  border-radius:50%;
+  background:rgba(232,228,223,0.2);
+  cursor:pointer;
+  transition:all 0.3s ease;
+}
+#nav .dot.active{
+  background:rgba(232,228,223,0.85);
+  transform:scale(1.3);
+}
+#nav .dot:hover:not(.active){
+  background:rgba(232,228,223,0.5);
+}
+
+/* ══════════════════════════════════
+   SLIDE 0 — TITLE
+   ══════════════════════════════════ */
+#s0 .wrap{text-align:center;padding:0 5vw}
+#s0 .t1{
+  font-weight:400;font-size:3.6vw;
+  letter-spacing:0.24em;
+  color:#E8E4DF;
+  text-transform:uppercase;
+  margin-bottom:3.5vh;
+}
+#s0 .t2{
+  font-weight:300;font-size:1.35vw;
+  letter-spacing:0.06em;
+  color:rgba(232,228,223,0.55);
+  line-height:1.55;
+  max-width:55vw;margin:0 auto 5vh;
+}
+#s0 .t3{
+  font-weight:300;font-size:0.85vw;
+  letter-spacing:0.14em;
+  color:rgba(232,228,223,0.30);
+  text-transform:uppercase;
+  line-height:1.8;
+}
+#s0 .hint{
+  position:absolute;bottom:7vh;left:50%;
+  transform:translateX(-50%);
+  font-weight:300;font-size:0.7vw;
+  letter-spacing:0.12em;
+  color:rgba(232,228,223,0.18);
+}
+
+/* ══════════════════════════════════
+   SLIDE 1 — 70%
+   ══════════════════════════════════ */
+#s1{flex-direction:column}
+#s1 .src{
+  position:absolute;top:5vh;right:5vw;
+  text-align:right;font-weight:300;font-size:0.68vw;
+  line-height:1.9;letter-spacing:0.04em;
+  color:rgba(232,228,223,0.28);
+}
+#s1 .mid{
+  display:flex;flex-direction:column;
+  align-items:center;
+}
+#s1 .num{
+  font-weight:400;font-size:22vw;
+  line-height:0.85;letter-spacing:0.02em;
+  color:#E8E4DF;
+}
+#s1 .pct{font-size:0.58em;vertical-align:top;position:relative;top:0.06em}
+#s1 .sen{
+  font-weight:300;font-size:1.6vw;
+  letter-spacing:0.05em;
+  color:rgba(232,228,223,0.55);
+  margin-top:2.5vh;text-align:center;
+}
+#s1 .rul{
+  width:9vw;height:1px;
+  background:rgba(160,170,210,0.22);
+  margin-top:6vh;
+}
+#s1 .q{
+  font-weight:400;font-size:1.85vw;
+  letter-spacing:0.10em;
+  color:#E8E4DF;
+  margin-top:3.5vh;
+}
+
+/* ══════════════════════════════════
+   SLIDE 2 — THE GAP (CHART)
+   ══════════════════════════════════ */
+#s2{position:relative}
+#s2 .gt{position:absolute;top:5.5vh;left:5.5vw;z-index:2}
+#s2 .gt1{
+  font-weight:500;font-size:3.2vw;
+  letter-spacing:0.06em;color:#E8E4DF;
+  line-height:1.1;margin-bottom:1.2vh;
+}
+#s2 .gt2{
+  font-weight:300;font-size:1.18vw;
+  letter-spacing:0.04em;
+  color:rgba(232,228,223,0.55);
+}
+.csvg{
+  position:absolute;
+  top:13vh;left:3vw;
+  width:94vw;height:70vh;
+}
+#curvePath{
+  stroke-dasharray:2200;
+  stroke-dashoffset:2200;
+  transition:stroke-dashoffset 3s cubic-bezier(0.22,0.61,0.36,1);
+}
+.slide.active #curvePath{
+  stroke-dashoffset:0;
+  transition-delay:0.8s;
+}
+#s2 .bl{
+  position:absolute;bottom:3.8vh;left:5.5vw;
+  font-weight:300;font-size:0.7vw;
+  letter-spacing:0.04em;
+  color:rgba(232,228,223,0.28);
+}
+#s2 .br{
+  position:absolute;bottom:3.8vh;right:5.5vw;
+  font-weight:300;font-size:0.7vw;
+  letter-spacing:0.04em;
+  color:rgba(232,228,223,0.28);
+  text-align:right;
+}
+
+/* ══════════════════════════════════
+   SLIDE 3 — RESOLUTION
+   ══════════════════════════════════ */
+#s3{flex-direction:column}
+#s3 .rt{text-align:center;margin-bottom:8vh}
+#s3 .rt1{
+  font-weight:400;font-size:2.8vw;
+  letter-spacing:0.10em;
+  color:#E8E4DF;margin-bottom:1.5vh;
+}
+#s3 .rt2{
+  font-weight:300;font-size:1.12vw;
+  letter-spacing:0.06em;
+  color:rgba(232,228,223,0.50);
+}
+.rr{display:flex;flex-direction:column;align-items:center;gap:4.8vh}
+.row{
+  display:flex;align-items:center;
+  justify-content:center;
+  width:68vw;
+}
+.row .f{
+  font-weight:300;font-size:1.5vw;
+  letter-spacing:0.04em;
+  color:rgba(232,228,223,0.30);
+  text-align:right;flex:1;
+  padding-right:2.5vw;
+}
+.row .d{
+  width:5vw;height:1px;flex-shrink:0;
+  background:linear-gradient(to right,
+    rgba(232,228,223,0.04),
+    rgba(232,228,223,0.16),
+    rgba(232,228,223,0.48));
+}
+.row .c{
+  font-weight:400;font-size:1.9vw;
+  letter-spacing:0.12em;
+  color:#E8E4DF;
+  text-align:left;flex:1;
+  padding-left:2.5vw;
+}
+#s3 .note{
+  position:absolute;bottom:5vh;left:50%;
+  transform:translateX(-50%);text-align:center;
+  font-weight:300;font-size:0.75vw;
+  letter-spacing:0.06em;
+  color:rgba(232,228,223,0.28);
+  max-width:52vw;line-height:1.6;
+}
+
+/* ══════════════════════════════════
+   SLIDE 4 — THESIS / CLOSE
+   ══════════════════════════════════ */
+#s4{flex-direction:column}
+#s4 .wrap{text-align:center;max-width:62vw}
+
+#s4 .diagram{
+  display:flex;align-items:center;
+  justify-content:center;
+  gap:3vw;
+  margin-bottom:7vh;
+}
+#s4 .box{
+  border:1px solid rgba(232,228,223,0.18);
+  border-radius:6px;
+  padding:2.8vh 2.8vw;
+  text-align:center;
+}
+#s4 .box .label{
+  font-weight:400;font-size:1.5vw;
+  letter-spacing:0.12em;
+  color:#E8E4DF;
+  margin-bottom:0.6vh;
+}
+#s4 .box .sub{
+  font-weight:300;font-size:0.78vw;
+  letter-spacing:0.04em;
+  color:rgba(232,228,223,0.38);
+}
+#s4 .plus{
+  font-weight:300;font-size:2.4vw;
+  color:rgba(232,228,223,0.25);
+}
+#s4 .equals{
+  font-weight:300;font-size:2.4vw;
+  color:rgba(232,228,223,0.25);
+}
+#s4 .result{
+  border-color:rgba(199,148,62,0.35);
+  background:rgba(199,148,62,0.04);
+}
+#s4 .result .label{
+  color:#C7943E;
+}
+#s4 .result .sub{
+  color:rgba(199,148,62,0.50);
+}
+
+#s4 .thesis{
+  font-weight:300;font-size:1.55vw;
+  letter-spacing:0.03em;
+  line-height:1.75;
+  color:rgba(232,228,223,0.60);
+  max-width:50vw;
+  margin:0 auto 6vh;
+}
+#s4 .thesis em{
+  font-style:normal;
+  color:#E8E4DF;
+  font-weight:400;
+}
+
+#s4 .rule{
+  width:6vw;height:1px;
+  background:rgba(160,170,210,0.18);
+  margin:0 auto 3.5vh;
+}
+
+#s4 .close{
+  font-weight:400;font-size:2.2vw;
+  letter-spacing:0.18em;
+  color:#E8E4DF;
+  text-transform:uppercase;
+}
+
+#s4 .presenters{
+  position:absolute;bottom:4.5vh;left:5vw;
+  text-align:left;
+  font-weight:300;font-size:0.62vw;
+  letter-spacing:0.04em;
+  line-height:1.75;
+  color:rgba(232,228,223,0.25);
+}
+</style>
+</head>
+<body>
+
+<!-- SLIDE 0: TITLE -->
+<div class="slide active" id="s0">
+  <div class="wrap">
+    <div class="t1 fi d1">Who is the 70%?</div>
+    <div class="t2 fi d2">Using Kübler-Ross to close the blind spot<br>in Kotter's change model</div>
+    <div class="t3 fi d3">
+      Graduate School of Management at Crandall University<br>
+      C48 &nbsp;·&nbsp; Managing Organizational Change<br>
+      April 24, 2024
+    </div>
+  </div>
+  <div class="hint fi d5">press → or click to advance</div>
+</div>
+
+<!-- SLIDE 1: 70% -->
+<div class="slide" id="s1">
+  <div class="src fi d1">McKinsey &amp; Company, 2015<br>Beer &amp; Nohria, Harvard Business Review</div>
+  <div class="mid">
+    <div class="num fi d1">70<span class="pct">%</span></div>
+    <div class="sen fi d2">of organisational change initiatives fail.</div>
+    <div class="rul fi d3"></div>
+    <div class="q fi d4">Who are they?</div>
+  </div>
+</div>
+
+<!-- SLIDE 2: THE GAP -->
+<div class="slide" id="s2">
+  <div class="gt">
+    <div class="gt1 fi d1">The Gap</div>
+    <div class="gt2 fi d2">What Kotter's model doesn't see</div>
+  </div>
+
+  <svg class="csvg" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet" fill="none">
+    <line x1="50" y1="690" x2="1170" y2="690" stroke="rgba(232,228,223,0.08)" stroke-width="1" fill="none"></line>
+
+    <text class="fi d2" text-anchor="middle" x="170" y="730" fill="rgba(232,228,223,0.58)" style="font-family:Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:3px">SHOCK</text>
+    <text class="fi d2" text-anchor="middle" x="330" y="730" fill="rgba(232,228,223,0.58)" style="font-family:Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:3px">DENIAL</text>
+    <text class="fi d2" text-anchor="middle" x="480" y="730" fill="rgba(232,228,223,0.58)" style="font-family:Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:3px">ANGER</text>
+    <text class="fi d2" text-anchor="middle" x="650" y="730" fill="rgba(199,148,62,0.85)" style="font-family:Inter,sans-serif;font-size:16px;font-weight:400;letter-spacing:3px">DEPRESSION</text>
+    <text class="fi d2" text-anchor="middle" x="860" y="730" fill="rgba(232,228,223,0.58)" style="font-family:Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:3px">EXPLORATION</text>
+    <text class="fi d2" text-anchor="middle" x="1070" y="730" fill="rgba(232,228,223,0.58)" style="font-family:Inter,sans-serif;font-size:15px;font-weight:400;letter-spacing:3px">INTEGRATION</text>
+
+    <path id="curvePath" fill="none" stroke="#E8E4DF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M 50,160 C 100,160 150,162 200,175 C 260,195 310,240 360,310 C 400,365 430,430 470,500 C 510,565 550,610 600,640 C 640,658 680,665 720,660 C 760,652 800,632 840,600 C 880,565 920,520 960,470 C 1000,420 1040,370 1075,325 C 1105,288 1130,258 1150,238 C 1160,228 1168,222 1175,218"></path>
+
+    <circle class="fi d5" cx="360" cy="310" r="5" fill="rgba(232,228,223,0.78)"></circle>
+    <line class="fi d5" x1="215" y1="310" x2="350" y2="310" stroke="rgba(232,228,223,0.18)" stroke-width="1" fill="none"></line>
+    <text class="fi d6" text-anchor="end" x="210" y="303" fill="rgba(232,228,223,0.50)" style="font-family:Inter,sans-serif;font-size:13px;font-weight:300">Where the change team</text>
+    <text class="fi d6" text-anchor="end" x="210" y="323" fill="rgba(232,228,223,0.50)" style="font-family:Inter,sans-serif;font-size:13px;font-weight:300">thought she was</text>
+
+    <circle class="fi d8" cx="720" cy="660" r="40" fill="rgba(199,148,62,0.08)"></circle>
+    <circle class="fi d9" cx="720" cy="660" r="7" fill="#C7943E"></circle>
+    <line class="fi d9" x1="732" y1="660" x2="810" y2="660" stroke="rgba(199,148,62,0.25)" stroke-width="1" fill="none"></line>
+    <text class="fi d10" text-anchor="start" x="820" y="665" fill="rgba(199,148,62,0.75)" style="font-family:Inter,sans-serif;font-size:13px;font-weight:300">Where she actually was</text>
+  </svg>
+
+  <div class="bl fi d1">Kübler-Ross Transition Curve (1969)</div>
+  <div class="br fi d1">Adapted from case study: Sarah Chen</div>
+</div>
+
+<!-- SLIDE 3: RESOLUTION -->
+<div class="slide" id="s3">
+  <div class="rt">
+    <div class="rt1 fi d1">Closing the Gap</div>
+    <div class="rt2 fi d2">Three failures. Three corrections.</div>
+  </div>
+  <div class="rr">
+    <div class="row">
+      <span class="f fi d3">She was unseen.</span>
+      <span class="d fi d4"></span>
+      <span class="c fi d4">In the open.</span>
+    </div>
+    <div class="row">
+      <span class="f fi d5">She was alone.</span>
+      <span class="d fi d6"></span>
+      <span class="c fi d6">In contact.</span>
+    </div>
+    <div class="row">
+      <span class="f fi d7">She was too late.</span>
+      <span class="d fi d8"></span>
+      <span class="c fi d8">In time.</span>
+    </div>
+  </div>
+  <div class="note fi d10">Kübler-Ross emotional diagnosis integrated into Kotter's 8-step framework at Steps 4, 5, and 6</div>
+</div>
+
+<!-- SLIDE 4: THESIS / CLOSE -->
+<div class="slide" id="s4">
+  <div class="wrap">
+    <div class="diagram fi d1">
+      <div class="box">
+        <div class="label">Kotter</div>
+        <div class="sub">the roadmap</div>
+      </div>
+      <div class="plus fi d2">+</div>
+      <div class="box fi d3">
+        <div class="label">Kübler-Ross</div>
+        <div class="sub">the compass</div>
+      </div>
+      <div class="equals fi d4">=</div>
+      <div class="box result fi d5">
+        <div class="label">Change that lands</div>
+        <div class="sub">structure meets empathy</div>
+      </div>
+    </div>
+
+    <div class="thesis fi d7">
+      Kotter tells you <em>what to do</em>.<br>
+      Kübler-Ross tells you <em>what they're feeling while you do it</em>.<br>
+      One without the other is why 70% fail.
+    </div>
+
+    <div class="rule fi d9"></div>
+    <div class="close fi d10">Don't lose the 70%.</div>
+  </div>
+
+  <div class="presenters fi d11">
+    Agha Kamran Hussain<br>
+    Hoang Van Ha Dang<br>
+    Ronell Mejilla<br>
+    Payel Debi<br>
+    Tan Vu Ngo<br>
+    Vicente Jr Walian
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav"></div>
+
+<script>
+(function(){
+  var slides = document.querySelectorAll('.slide');
+  var nav = document.getElementById('nav');
+  var total = slides.length;
+  var cur = 0;
+
+  for(var i = 0; i < total; i++){
+    var d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('data-i', i);
+    nav.appendChild(d);
+  }
+
+  function go(idx){
+    if(idx < 0 || idx >= total || idx === cur) return;
+    slides[cur].classList.remove('active');
+    cur = idx;
+    slides[cur].classList.add('active');
+    var dots = nav.querySelectorAll('.dot');
+    for(var i = 0; i < dots.length; i++){
+      dots[i].classList.toggle('active', i === cur);
+    }
+  }
+
+  nav.addEventListener('click', function(e){
+    if(!e.target.classList.contains('dot')) return;
+    e.stopPropagation();
+    go(parseInt(e.target.getAttribute('data-i')));
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown'){
+      e.preventDefault(); go(cur + 1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){
+      e.preventDefault(); go(cur - 1);
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    if(nav.contains(e.target)) return;
+    go(cur + 1);
+  });
+})();
+</script>
+
+
+</body></html>
